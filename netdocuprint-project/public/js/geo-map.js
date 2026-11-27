@@ -258,6 +258,7 @@ function initStudioMiniMap() {
     const ESRI_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
     const baseLayer = L.tileLayer(`${API_BASE}/tiles/{z}/{x}/{y}.png`, {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(studioMap);
     let usedTileFallback = false;

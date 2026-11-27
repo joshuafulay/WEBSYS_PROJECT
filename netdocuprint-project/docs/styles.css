@@ -586,11 +586,17 @@ button, [role="button"], .btn-primary, .btn-hero-secondary,
   gap: 1rem;
 }
 
+/* The top menu is for large screens only; phones and tablets use the bottom tab bar. */
 #main-header nav {
-  display: flex !important;
+  display: none !important;
   align-items: center;
   gap: 1.5rem;
   flex-wrap: wrap;
+}
+@media (min-width: 1024px) {
+  #main-header nav {
+    display: flex !important;
+  }
 }
 
 #main-header nav a,
