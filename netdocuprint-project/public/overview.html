@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>NetDocuPrint — Overview</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css?v=final-v10">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="js/pwa.js" defer></script>
+</head>
+<body data-screen="home" class="min-h-screen w-full bg-[#f8fafc] text-slate-900 antialiased">
+
+  <!-- STICKY TOP NAVIGATION BAR SHARED ACROSS NOC PAGES -->
+  <header id="main-header" class="no-print sticky top-0 z-50 w-full bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1440px] mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
+      
+      <!-- BRAND MARK AND RETURN LINK TO LANDING PAGE -->
+      <button type="button" onclick="window.location.href='index.html'" title="Back to the landing page" class="flex items-center gap-3 cursor-pointer text-left focus:outline-none">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">NetDocuPrint</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-none">NOC Suite</span>
+          </div>
+          <span class="hidden sm:block text-[11px] text-slate-500 -mt-0.5">Circuit Commissioning &amp; Field Audit</span>
+        </div>
+      </button>
+
+      <!-- DESKTOP NAVIGATION LINKS FOR MAIN APPLICATION SCREENS -->
+      <nav class="hidden lg:flex items-center gap-7 h-full">
+        <a href="index.html" id="nav-landing" title="Back to the landing page" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Landing page
+        </a>
+        <a href="overview.html" id="nav-home" class="h-full text-sm font-semibold text-[#0d9488] border-b-2 border-[#0d9488] px-1 flex items-center gap-1.5 cursor-pointer">
+          Overview
+        </a>
+        <a href="studio.html" id="nav-studio" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Handover Studio
+        </a>
+        <a href="records.html" id="nav-vault" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Records (<span id="nav-record-count">0</span>)
+        </a>
+        <a href="analytics.html" id="nav-analytics" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Analytics
+        </a>
+        <a href="calculators.html" id="nav-tools" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Field Calculators
+        </a>
+      </nav>
+
+      <!-- BACKEND API STATUS INDICATOR AND NEW CIRCUIT BUTTON -->
+      <div class="flex items-center gap-2.5">
+        <div id="backend-status-badge" class="hidden md:inline-flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-none text-xs font-medium text-slate-700">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="backend-status-text">Checking API...</span>
+        </div>
+
+        <button type="button" onclick="startNewCircuit()" class="btn-primary text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-none cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>New Circuit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DOCKED MOBILE AND TABLET BOTTOM NAVIGATION BAR -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg">
+    <div class="grid grid-cols-5 h-16">
+      <a href="overview.html" id="mnav-home" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-[#0d9488] cursor-pointer">
+        <i class="fa-solid fa-house text-sm"></i>
+        <span>Overview</span>
+      </a>
+      <a href="studio.html" id="mnav-studio" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-file-signature text-sm"></i>
+        <span>Studio</span>
+      </a>
+      <a href="records.html" id="mnav-vault" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-folder-open text-sm"></i>
+        <span>Records</span>
+      </a>
+      <a href="analytics.html" id="mnav-analytics" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-chart-line text-sm"></i>
+        <span>Analytics</span>
+      </a>
+      <a href="calculators.html" id="mnav-tools" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-calculator text-sm"></i>
+        <span>Tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       SCREEN 0: ENTERPRISE NOC OVERVIEW AND QUICK LAUNCHER
+       ====================================================================== -->
+  <section id="screen-home" class="w-full pb-24 lg:pb-16">
+    
+    <!-- HERO BANNER: VALUE PROPOSITION, LAUNCH ACTIONS, AND LIVE TELEMETRY SUMMARY -->
+    <div class="noc-hero-bg text-white" style="background: linear-gradient(135deg, #0b172a 0%, #132a4a 55%, #0f4c5c 100%); color: #ffffff;">
+      <div class="max-w-[1280px] mx-auto px-5 sm:px-10 py-12 lg:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-none text-xs font-semibold text-teal-200">
+              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+              <span>Enterprise NOC &amp; Outside Plant Provisioning</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15]">
+              Centralized Fiber &amp; Circuit Handover Suite
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+              Commission DIA, GPON, and enterprise LAN deployments from desktop or mobile. Pin exact Premises, NAP, and ODF GPS coordinates on OpenStreetMap and generate signed ISO A4 acceptance certificates.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2 relative z-10">
+              <button type="button" onclick="startNewCircuit()" class="btn-primary text-sm font-semibold px-6 py-3.5 rounded-none cursor-pointer flex items-center gap-2">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Launch Handover Studio</span>
+              </button>
+              <button type="button" onclick="switchScreen('vault')" class="btn-hero-secondary text-sm font-semibold px-6 py-3.5 rounded-none transition cursor-pointer flex items-center gap-2">
+                <i class="fa-solid fa-database"></i>
+                <span>Browse Circuit Vault</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- LIVE CONTROLLER TELEMETRY SUMMARY (ARCHIVED CIRCUITS, CONFORME, RX, PASS RATE) -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/10 border border-white/20 rounded-none p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-200">Live Controller Summary</span>
+                <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-none font-semibold">Active</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900/50 border border-white/10 rounded-none p-3.5">
+                  <span class="text-xs text-slate-300 block">Archived Circuits</span>
+                  <strong id="home-kpi-total" class="text-2xl font-extrabold text-white mt-0.5 block">0</strong>
+                </div>
+                <div class="bg-slate-900/50 border border-white/10 rounded-none p-3.5">
+                  <span class="text-xs text-slate-300 block">Client Conforme</span>
+                  <strong id="home-kpi-signed" class="text-2xl font-extrabold text-teal-300 mt-0.5 block">0%</strong>
+                </div>
+                <div class="bg-slate-900/50 border border-white/10 rounded-none p-3.5">
+                  <span class="text-xs text-slate-300 block">Mean Optical RX</span>
+                  <strong id="home-kpi-rx" class="text-xl font-extrabold text-white font-mono mt-0.5 block">-18.4 dBm</strong>
+                </div>
+                <div class="bg-slate-900/50 border border-white/10 rounded-none p-3.5">
+                  <span class="text-xs text-slate-300 block">Class B+ Pass Rate</span>
+                  <strong id="home-kpi-passrate" class="text-xl font-extrabold text-emerald-300 font-mono mt-0.5 block">100%</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER: FEATURE HIGHLIGHTS, TEMPLATES, AND RECENT RECORDS -->
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-10 pt-8 space-y-10">
+      
+      <!-- THREE-COLUMN FEATURE CARDS FOR CERTIFICATES, GPS PINNING, AND CALCULATORS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white border border-slate-200 rounded-none p-6 shadow-2xs space-y-3">
+          <div class="w-11 h-11 rounded-none bg-teal-50 text-[#0d9488] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">ISO A4 Acceptance Certificates</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Generate single-page DIA, GPON, LAN switch, rack audit, and fiber drop certificates with QR verification and client Conforme sign-off.
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-none p-6 shadow-2xs space-y-3">
+          <div class="w-11 h-11 rounded-none bg-teal-50 text-[#0d9488] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">OSP GPS &amp; Route Pinning</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Search addresses via OpenStreetMap Nominatim, pin Premises, NAP box, and Serving ODF coordinates, and embed static route maps on A4 prints.
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-none p-6 shadow-2xs space-y-3">
+          <div class="w-11 h-11 rounded-none bg-teal-50 text-[#0d9488] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-wave-square"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Layer-3 &amp; Optical Calculators</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Compute IPv4 CIDR subnets, look up 144-core TIA-598-C buffer &amp; strand colors, and calculate GPON link loss budgets on any mobile browser.
+          </p>
+        </div>
+      </div>
+
+      <!-- FIVE ISO A4 DOCUMENT TEMPLATE LAUNCHER CARDS FOR HANDOVER STUDIO -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0d9488]">Commissioning Templates</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">Select an ISO A4 Document Format</h2>
+          </div>
+          <span class="text-xs text-slate-500">Click any card to open directly in Handover Studio</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <button type="button" onclick="launchTemplateFromHome('handover')" class="bg-white hover:border-[#0d9488] border border-slate-200 rounded-none p-5 text-left transition shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-none inline-block">FORM-NOC-01</span>
+              <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#0d9488]">Circuit Handover</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">DIA &amp; GPON service acceptance with WAN IP, gateway, VLAN, ONT serial, GPS map, and RX/TX power.</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0d9488]">
+              <span>Open Template</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="launchTemplateFromHome('lan')" class="bg-white hover:border-[#0d9488] border border-slate-200 rounded-none p-5 text-left transition shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-none inline-block">FORM-LAN-02</span>
+              <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#0d9488]">LAN &amp; Switch</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">L2/L3 switch handover with management IPs, DHCP scopes, VLAN trunks, PoE+ budget, and Fluke tests.</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0d9488]">
+              <span>Open Template</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="launchTemplateFromHome('tags')" class="bg-white hover:border-[#0d9488] border border-slate-200 rounded-none p-5 text-left transition shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-none inline-block">TAG-OSP-03</span>
+              <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#0d9488]">Fiber Drop Tag</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Cut-out weatherproof cable identification tags with ODF port, NAP GPS, splitter, and TIA-598-C core.</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0d9488]">
+              <span>Open Template</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="launchTemplateFromHome('rack')" class="bg-white hover:border-[#0d9488] border border-slate-200 rounded-none p-5 text-left transition shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-none inline-block">AUD-IDF-04</span>
+              <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#0d9488]">CPE / Rack Audit</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">IDF/MDF facility audit covering edge routers, UPS battery runtime, ambient thermal, and grounding.</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0d9488]">
+              <span>Open Template</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="launchTemplateFromHome('diag')" class="bg-white hover:border-[#0d9488] border border-slate-200 rounded-none p-5 text-left transition shadow-2xs hover:shadow-md cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-2">
+              <span class="text-[11px] font-mono font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-none inline-block">DIA-RF-05</span>
+              <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#0d9488]">Wi-Fi &amp; Ping Triage</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Wireless RF survey &amp; ICMP latency diagnostics including SSIDs, RSSI/SNR, gateway RTT, and speed tests.</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0d9488]">
+              <span>Open Template</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- RECENT CIRCUIT HANDOVER RECORDS TABLE -->
+      <div class="bg-white border border-slate-200 rounded-none p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Recent Circuit Handover Records</h2>
+            <p class="text-xs text-slate-500">Latest commissioned sites synced with your workspace</p>
+          </div>
+          <button type="button" onclick="switchScreen('vault')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-4 py-2 rounded-none cursor-pointer transition">
+            View All Records &rarr;
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-800 border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                <th class="py-3 px-3.5 font-bold">Work Order</th>
+                <th class="py-3 px-3.5 font-bold">Client &amp; Site</th>
+                <th class="py-3 px-3.5 font-bold">Status</th>
+                <th class="py-3 px-3.5 font-bold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="home-recent-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="js/core.js?v=final-v10"></script>
+  <script src="js/records-ui.js?v=final-v10"></script>
+  <script src="js/app.js?v=final-v10"></script>
+  <script>
+    // SAFETY CHECK: DISPLAYS A WARNING BANNER IF LOADED FRONTEND SCRIPTS DO NOT MATCH FINAL-V10
+    window.addEventListener('load', function () {
+      if (window.NDP_SCRIPT_VERSION !== 'final-v10') {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#be123c;color:#fff;padding:12px 16px;font:600 14px "Times New Roman",serif;text-align:center';
+        d.textContent = 'script.js is out of date. Replace public/js/ with the version from netdocuprint-project.zip, then press Ctrl + Shift + R.';
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+</body>
+</html>

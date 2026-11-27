@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>NetDocuPrint — Analytics</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css?v=final-v10">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="js/pwa.js" defer></script>
+</head>
+<body data-screen="analytics" class="min-h-screen w-full bg-[#f8fafc] text-slate-900 antialiased">
+
+  <!-- STICKY TOP NAVIGATION BAR SHARED ACROSS NOC PAGES -->
+  <header id="main-header" class="no-print sticky top-0 z-50 w-full bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1440px] mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
+      
+      <!-- BRAND MARK AND RETURN LINK TO LANDING PAGE -->
+      <button type="button" onclick="window.location.href='index.html'" title="Back to the landing page" class="flex items-center gap-3 cursor-pointer text-left focus:outline-none">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">NetDocuPrint</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded-none">NOC Suite</span>
+          </div>
+          <span class="hidden sm:block text-[11px] text-slate-500 -mt-0.5">Circuit Commissioning &amp; Field Audit</span>
+        </div>
+      </button>
+
+      <!-- DESKTOP NAVIGATION LINKS FOR MAIN APPLICATION SCREENS -->
+      <nav class="hidden lg:flex items-center gap-7 h-full">
+        <a href="index.html" id="nav-landing" title="Back to the landing page" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Landing page
+        </a>
+        <a href="overview.html" id="nav-home" class="h-full text-sm font-semibold text-[#0d9488] border-b-2 border-[#0d9488] px-1 flex items-center gap-1.5 cursor-pointer">
+          Overview
+        </a>
+        <a href="studio.html" id="nav-studio" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Handover Studio
+        </a>
+        <a href="records.html" id="nav-vault" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Records (<span id="nav-record-count">0</span>)
+        </a>
+        <a href="analytics.html" id="nav-analytics" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Analytics
+        </a>
+        <a href="calculators.html" id="nav-tools" class="h-full text-sm font-medium text-slate-600 hover:text-[#0d9488] border-b-2 border-transparent px-1 flex items-center gap-1.5 cursor-pointer">
+          Field Calculators
+        </a>
+      </nav>
+
+      <!-- BACKEND API STATUS INDICATOR AND NEW CIRCUIT BUTTON -->
+      <div class="flex items-center gap-2.5">
+        <div id="backend-status-badge" class="hidden md:inline-flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-none text-xs font-medium text-slate-700">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="backend-status-text">Checking API...</span>
+        </div>
+
+        <button type="button" onclick="startNewCircuit()" class="btn-primary text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-none cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>New Circuit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DOCKED MOBILE AND TABLET BOTTOM NAVIGATION BAR -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg">
+    <div class="grid grid-cols-5 h-16">
+      <a href="overview.html" id="mnav-home" class="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-[#0d9488] cursor-pointer">
+        <i class="fa-solid fa-house text-sm"></i>
+        <span>Overview</span>
+      </a>
+      <a href="studio.html" id="mnav-studio" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-file-signature text-sm"></i>
+        <span>Studio</span>
+      </a>
+      <a href="records.html" id="mnav-vault" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-folder-open text-sm"></i>
+        <span>Records</span>
+      </a>
+      <a href="analytics.html" id="mnav-analytics" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-chart-line text-sm"></i>
+        <span>Analytics</span>
+      </a>
+      <a href="calculators.html" id="mnav-tools" class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer">
+        <i class="fa-solid fa-calculator text-sm"></i>
+        <span>Tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       SCREEN 3: ANALYTICS AND OPTICAL TELEMETRY DASHBOARD
+       ====================================================================== -->
+  <section id="screen-analytics" class="w-full px-4 sm:px-8 pt-6 pb-24 lg:pb-16">
+    <div class="max-w-[1440px] mx-auto space-y-6">
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Network Audit Analytics</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Live telemetry across commissioned circuits, client sign-offs, and GPON signal health.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="renderAnalyticsScreen()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold px-4 py-2.5 rounded-none cursor-pointer inline-flex items-center gap-2">
+            <i class="fa-solid fa-rotate text-[#0d9488]"></i> Refresh
+          </button>
+          <button type="button" onclick="exportSummaryCSV()" class="btn-primary text-xs font-semibold px-4 py-2.5 rounded-none cursor-pointer inline-flex items-center gap-2">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        
+        <!-- COLUMN 1: AUDIT SUMMARY AND GPON OPTICAL RX KPI -->
+        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-none p-5 shadow-2xs flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900">Audit Summary</h3>
+              <button type="button" onclick="switchScreen('studio')" class="text-xs font-bold text-[#0d9488] hover:underline cursor-pointer">+ Add record</button>
+            </div>
+
+            <div class="rounded-none overflow-hidden border border-slate-200 flex h-36">
+              <div class="w-16 bg-[#0d9488] p-3.5 flex flex-col justify-between text-white">
+                <i class="fa-solid fa-wave-square text-lg"></i>
+                <span class="font-mono text-[10px] font-bold">GPON</span>
+              </div>
+              <div class="flex-1 bg-slate-900 p-4 flex flex-col justify-between text-white">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Mean Optical RX</span>
+                <div>
+                  <span id="kpi-rx" class="text-2xl font-extrabold font-mono">-18.4 dBm</span>
+                  <span class="text-[11px] text-slate-400 block">Spec: -8.0 to -25.0 dBm</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-mono">
+                  <span class="text-slate-400">ITU-T G.984</span>
+                  <span id="kpi-rx-badge" class="text-teal-300 font-bold">WITHIN SPEC</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between py-4 mt-2 border-b border-slate-100">
+              <span class="text-xs font-semibold text-slate-600">Total Logged Audits</span>
+              <span id="kpi-total" class="text-xl font-extrabold text-slate-900 font-mono">0</span>
+            </div>
+
+            <div class="pt-3 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between font-medium text-slate-700">
+                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#0d9488]"></span> Signed (Conforme)</span>
+                <span id="kpi-signed" class="font-mono font-bold text-teal-800">0</span>
+              </div>
+              <div class="flex items-center justify-between font-medium text-slate-700">
+                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Pending Signature</span>
+                <span id="kpi-pending" class="font-mono font-bold text-amber-600">0</span>
+              </div>
+              <div class="pt-2 border-t border-slate-100 space-y-1.5 text-slate-600">
+                <div class="flex justify-between"><span>Circuit Handovers</span><strong id="kpi-handover-count" class="font-mono text-slate-900">0</strong></div>
+                <div class="flex justify-between"><span>LAN &amp; Switch</span><strong id="kpi-lan-count" class="font-mono text-slate-900">0</strong></div>
+                <div class="flex justify-between"><span>Tags, Rack &amp; Wi-Fi</span><strong id="kpi-other-count" class="font-mono text-slate-900">0</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 2: CLIENT SIGN-OFF RATE AND OPTICAL RX TREND CHART -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <div class="bg-white border border-slate-200 rounded-none p-5 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Client Sign-Off Rate</h3>
+              <button type="button" onclick="switchScreen('vault')" class="text-xs font-semibold text-[#0d9488] hover:underline cursor-pointer">Records &rsaquo;</button>
+            </div>
+
+            <div class="flex items-baseline gap-3">
+              <span id="kpi-signoff-rate" class="text-3xl font-extrabold text-slate-900 font-mono">0%</span>
+              <span id="kpi-signoff-sub" class="text-xs text-slate-500 leading-tight">0 of 0 records signed</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 font-mono text-xs bg-slate-50 p-3 rounded-none border border-slate-200">
+              <div><span class="text-slate-500 block text-[10px]">Signed</span><strong id="kpi-signed-mini" class="text-slate-900">0 docs</strong></div>
+              <div><span class="text-slate-500 block text-[10px]">Pending</span><strong id="kpi-pending-mini" class="text-slate-900">0 docs</strong></div>
+              <div><span class="text-slate-500 block text-[10px]">Optical Pass</span><strong id="kpi-optical-pass" class="text-teal-800">100%</strong></div>
+            </div>
+
+            <div class="flex items-center gap-1.5 h-10 rounded-none overflow-hidden">
+              <div id="bar-signed-seg" class="bg-[#0d9488] h-10 flex items-center justify-center text-white font-mono text-xs font-bold" style="width: 67%;">
+                <span id="bar-signed-label">Signed</span>
+              </div>
+              <div id="bar-pending-seg" class="bg-amber-400 h-10 flex items-center justify-center text-slate-900 font-mono text-xs font-bold" style="width: 33%;">
+                <span id="bar-pending-label">Pending</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-none p-5 shadow-2xs flex-1 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-slate-900 block">Optical RX Power Trend</span>
+                <span class="text-xs text-slate-500">dBm readings across recent circuits</span>
+              </div>
+              <span class="bg-teal-50 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-none font-mono">PASS</span>
+            </div>
+            <div class="h-44 w-full">
+              <canvas id="chart-rx-trend"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: TEMPLATE DISTRIBUTION AND OPTICAL SAFETY MARGIN -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <div class="bg-white border border-slate-200 rounded-none p-5 shadow-2xs flex flex-col items-center justify-between">
+            <div class="w-full flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">Documents by Category</span>
+              <span class="text-xs text-slate-400 font-mono">A4 TEMPLATES</span>
+            </div>
+
+            <div class="relative w-full h-40 flex items-center justify-center">
+              <canvas id="chart-template-dist"></canvas>
+              <div class="absolute bottom-2 text-center pointer-events-none">
+                <span id="gauge-center-val" class="text-2xl font-extrabold text-slate-900 font-mono block">0</span>
+                <span class="text-[11px] text-slate-500">Total Records</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs text-slate-700 pt-3 border-t border-slate-100 w-full text-center">
+              <div>
+                <span class="inline-flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#0d9488]"></span> Handover</span>
+                <strong id="legend-handover-val" class="font-mono text-slate-900 block mt-0.5">0</strong>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> LAN/Rack</span>
+                <strong id="legend-infra-val" class="font-mono text-slate-900 block mt-0.5">0</strong>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Tags/RF</span>
+                <strong id="legend-field-val" class="font-mono text-slate-900 block mt-0.5">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="noc-hero-bg rounded-none p-5 text-white shadow-2xs flex-1 flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-sm font-bold block">Optical Safety Margin</span>
+                <span class="text-xs text-slate-300">Headroom above -28.0 dBm cutoff</span>
+              </div>
+              <span class="text-xs font-mono bg-white/15 text-teal-200 px-2.5 py-0.5 rounded-none font-bold">CLASS B+</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span id="kpi-headroom-val" class="text-3xl font-extrabold font-mono">+9.6 dB</span>
+              <span class="bg-[#0d9488] text-white text-xs font-bold px-2.5 py-0.5 rounded-none">SAFE</span>
+            </div>
+
+            <div class="h-28 w-full">
+              <canvas id="chart-sla-spark"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <script src="js/core.js?v=final-v10"></script>
+  <script src="js/records-ui.js?v=final-v10"></script>
+  <script src="js/app.js?v=final-v10"></script>
+  <script>
+    // SAFETY CHECK: DISPLAYS A WARNING BANNER IF LOADED FRONTEND SCRIPTS DO NOT MATCH FINAL-V10
+    window.addEventListener('load', function () {
+      if (window.NDP_SCRIPT_VERSION !== 'final-v10') {
+        var d = document.createElement('div');
+        d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#be123c;color:#fff;padding:12px 16px;font:600 14px "Times New Roman",serif;text-align:center';
+        d.textContent = 'script.js is out of date. Replace public/js/ with the version from netdocuprint-project.zip, then press Ctrl + Shift + R.';
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+</body>
+</html>

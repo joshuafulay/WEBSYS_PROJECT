@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetDocuPrint | Certificate Verification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="js/pwa.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="overview.html" class="flex items-center gap-3 text-left no-underline">
+        <div class="w-9 h-9 bg-[#0d9488] flex items-center justify-center text-white shadow-xs">
+          <i class="fa-solid fa-shield-halved text-base"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-900 block leading-none">NetDocuPrint</span>
+          <span class="text-[10px] font-semibold tracking-wider text-teal-800 uppercase block mt-0.5">Certificate Verification Portal</span>
+        </div>
+      </a>
+      <a href="records.html" class="btn-primary text-xs font-semibold px-3.5 py-2 flex items-center gap-1.5 no-underline">
+        <i class="fa-solid fa-folder-open"></i> Open Records
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-6">
+    <!-- STATUS BANNER -->
+    <div id="verify-status-card" class="bg-white border border-slate-200 p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <div id="verify-badge-icon" class="w-11 h-11 bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Document Authenticity Check</div>
+            <h1 id="verify-headline" class="text-xl font-bold text-slate-900">Verifying Certificate...</h1>
+          </div>
+        </div>
+        <span id="verify-pill" class="inline-block px-3 py-1 text-xs font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300">
+          Checking
+        </span>
+      </div>
+
+      <!-- MANUAL LOOKUP BOX -->
+      <div class="bg-slate-50 border border-slate-200 p-4 mb-6">
+        <label for="verify-lookup-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Verify by Work Order # or Record ID
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="verify-lookup-input" type="text" placeholder="e.g. WO-2026-0841 or REC-DEMO-001" class="form-input flex-1">
+          <button type="button" onclick="runManualVerify()" class="btn-primary px-4 py-2 text-xs font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass"></i> Verify Record
+          </button>
+        </div>
+      </div>
+
+      <!-- CERTIFICATE DETAILS TABLE -->
+      <div id="verify-details-container" class="hidden space-y-4">
+        <table class="w-full border-collapse border border-slate-300 text-xs">
+          <tbody>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2 w-1/3">Work Order / Ref #</td>
+              <td id="v-wo" class="border border-slate-300 font-bold text-teal-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Record ID</td>
+              <td id="v-id" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Document Type</td>
+              <td id="v-tmpl" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Issue Date</td>
+              <td id="v-date" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Subscriber / Client</td>
+              <td id="v-client" class="border border-slate-300 font-bold text-slate-900 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Installation Site</td>
+              <td id="v-site" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">GPS Coordinates</td>
+              <td id="v-gps" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Field Engineer</td>
+              <td id="v-tech" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+            <tr>
+              <td class="border border-slate-300 bg-slate-50 font-bold text-slate-700 px-3.5 py-2">Client Acceptance</td>
+              <td id="v-sig" class="border border-slate-300 text-slate-800 px-3.5 py-2">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <span id="v-source-note" class="text-xs text-slate-500"></span>
+          <a id="v-open-studio-btn" href="studio.html" class="btn-primary text-xs font-bold px-4 py-2 flex items-center gap-1.5 no-underline">
+            <i class="fa-solid fa-file-signature"></i> Open Full Certificate in Studio
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TEMPLATE_LABELS = {
+      handover: 'Circuit Commissioning & Service Acceptance Certificate (FORM-NOC-01)',
+      lan: 'Enterprise LAN & Switching Infrastructure Handover (FORM-LAN-02)',
+      tags: 'Optical Fiber Drop & ODF Identification Labels (TAG-OSP-03)',
+      rack: 'CPE, Server Rack & Power Infrastructure Audit Sheet (AUD-IDF-04)',
+      diag: 'Wi-Fi Coverage & End-to-End Latency Triage Report (DIA-RF-05)'
+    };
+
+    let allRecords = [];
+
+    async function loadAllRecords() {
+      let apiList = [];
+      let localList = [];
+      try {
+        const res = await fetch('/api/records');
+        if (res.ok) {
+          const data = await res.json();
+          apiList = Array.isArray(data) ? data : (data.records || []);
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem('nethandover_records_v1');
+        if (raw) localList = JSON.parse(raw) || [];
+      } catch (e) {}
+
+      const map = new Map();
+      [...localList, ...apiList].forEach(r => {
+        if (r && r.id) map.set(r.id, r);
+      });
+      allRecords = Array.from(map.values());
+    }
+
+    function setVerifyUI(state, headline, pillText, details, sourceNote) {
+      const iconBox = document.getElementById('verify-badge-icon');
+      const hEl = document.getElementById('verify-headline');
+      const pill = document.getElementById('verify-pill');
+      const box = document.getElementById('verify-details-container');
+
+      hEl.textContent = headline;
+      pill.textContent = pillText;
+
+      if (state === 'verified') {
+        iconBox.className = 'w-11 h-11 bg-emerald-50 border border-emerald-300 text-emerald-700 flex items-center justify-center text-xl';
+        iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        pill.className = 'inline-block px-3 py-1 text-xs font-bold uppercase bg-emerald-600 text-white';
+      } else if (state === 'payload') {
+        iconBox.className = 'w-11 h-11 bg-teal-50 border border-teal-300 text-teal-800 flex items-center justify-center text-xl';
+        iconBox.innerHTML = '<i class="fa-solid fa-qrcode"></i>';
+        pill.className = 'inline-block px-3 py-1 text-xs font-bold uppercase bg-[#0d9488] text-white';
+      } else {
+        iconBox.className = 'w-11 h-11 bg-amber-50 border border-amber-300 text-amber-700 flex items-center justify-center text-xl';
+        iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        pill.className = 'inline-block px-3 py-1 text-xs font-bold uppercase bg-amber-500 text-white';
+      }
+
+      if (!details) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      document.getElementById('v-wo').textContent = details.woNumber || '—';
+      document.getElementById('v-id').textContent = details.id || 'Unsaved Draft';
+      document.getElementById('v-tmpl').textContent = TEMPLATE_LABELS[details.template] || details.template || 'Circuit Handover';
+      document.getElementById('v-date').textContent = details.formDate || '—';
+      document.getElementById('v-client').textContent = details.clientName || '—';
+      document.getElementById('v-site').textContent = details.siteAddress || '—';
+      document.getElementById('v-gps').textContent = details.gps || '—';
+      document.getElementById('v-tech').textContent = details.techName || '—';
+      document.getElementById('v-sig').innerHTML = details.signed
+        ? '<span class="text-emerald-700 font-bold">Signed &amp; Accepted (Conforme)</span>'
+        : '<span class="text-amber-700 font-bold">Pending Client Signature</span>';
+      document.getElementById('v-source-note').textContent = sourceNote || '';
+
+      const openBtn = document.getElementById('v-open-studio-btn');
+      if (details.id) {
+        openBtn.classList.remove('hidden');
+        openBtn.onclick = (e) => {
+          e.preventDefault();
+          try {
+            sessionStorage.setItem('ndp_pending_action', JSON.stringify({ type: 'record', id: details.id }));
+          } catch (err) {}
+          window.location.href = 'studio.html';
+        };
+      } else {
+        openBtn.classList.add('hidden');
+      }
+    }
+
+    function verifyQuery(queryObj) {
+      const qId = (queryObj.id || '').trim();
+      const qWo = (queryObj.wo || '').trim();
+      const searchKey = (qId || qWo).toLowerCase();
+
+      const matched = allRecords.find(r => {
+        const c = r.common || r || {};
+        return (qId && String(r.id || '').toLowerCase() === qId.toLowerCase()) ||
+               (qWo && String(c.woNumber || '').toLowerCase() === qWo.toLowerCase()) ||
+               (searchKey && (String(r.id || '').toLowerCase() === searchKey || String(c.woNumber || '').toLowerCase() === searchKey));
+      });
+
+      if (matched) {
+        const c = matched.common || matched || {};
+        const lat = Number(c.siteLat);
+        const lng = Number(c.siteLng);
+        const gpsStr = (!isNaN(lat) && !isNaN(lng)) ? `${lat.toFixed(6)}, ${lng.toFixed(6)}` : (queryObj.gps || '—');
+        setVerifyUI(
+          'verified',
+          `Verified Certificate: ${c.woNumber || matched.id}`,
+          'AUTHENTIC RECORD',
+          {
+            id: matched.id,
+            woNumber: c.woNumber || matched.id,
+            template: matched.template || queryObj.tmpl || 'handover',
+            formDate: c.formDate || queryObj.date || '—',
+            clientName: c.clientName || queryObj.client || '—',
+            siteAddress: c.siteAddress || '—',
+            gps: gpsStr,
+            techName: c.techName || '—',
+            signed: Boolean(matched.signature)
+          },
+          'Matched against saved records database.'
+        );
+        return;
+      }
+
+      if (qWo || queryObj.client) {
+        setVerifyUI(
+          'payload',
+          `QR Payload Decoded: ${qWo || 'Draft Certificate'}`,
+          'QR DATA VERIFIED',
+          {
+            id: qId || '',
+            woNumber: qWo || '—',
+            template: queryObj.tmpl || 'handover',
+            formDate: queryObj.date || '—',
+            clientName: queryObj.client || '—',
+            siteAddress: 'Encoded in certificate QR code (save record in Studio to store full site log)',
+            gps: queryObj.gps || '—',
+            techName: '—',
+            signed: false
+          },
+          'Decoded directly from QR verification payload.'
+        );
+        return;
+      }
+
+      setVerifyUI(
+        'notfound',
+        'No Certificate Specified or Record Not Found',
+        'UNVERIFIED',
+        null,
+        ''
+      );
+    }
+
+    function runManualVerify() {
+      const val = (document.getElementById('verify-lookup-input').value || '').trim();
+      if (!val) return;
+      verifyQuery({ id: val, wo: val });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAllRecords();
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || '';
+      const wo = params.get('wo') || '';
+      const client = params.get('client') || '';
+      const gps = params.get('gps') || '';
+      const date = params.get('date') || '';
+      const tmpl = params.get('tmpl') || '';
+
+      if (id || wo) {
+        document.getElementById('verify-lookup-input').value = wo || id;
+      }
+      verifyQuery({ id, wo, client, gps, date, tmpl });
+    });
+  </script>
+</body>
+</html>

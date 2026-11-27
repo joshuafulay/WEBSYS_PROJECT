@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetDocuPrint | Handover certificates for fiber circuits</title>
+  <meta name="description" content="Record a fiber circuit's details and optical readings, mark the premises, NAP and ODF on a map, and print a signed A4 acceptance certificate.">
+  <meta name="theme-color" content="#0b172a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230e7490'/%3E%3Ctext x='32' y='45' font-family='Times New Roman,serif' font-size='40' font-weight='700' text-anchor='middle' fill='white'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="landing.css?v=final-4" onerror="this.disabled=true">
+  <style id="landing-css-fallback">
+/* INLINE FALLBACK STYLES: KEEPS THE LANDING PAGE STYLED IF LANDING.CSS IS UNAVAILABLE IN LOCAL/ZIP PREVIEWS */
+/* ==========================================================================
+   NETDOCUPRINT - LANDING PAGE STYLESHEET
+   DOCUMENT-STYLE LAYOUT USING SERIF TYPE, SQUARE CORNERS, HAIRLINE BORDERS, AND TEAL ACCENTS
+   ========================================================================== */
+
+:root {
+  --navy: #0b172a;
+  --navy-2: #11324d;
+  --teal-dark: #156073;
+  --teal: #0e7490;
+  --teal-link: #0f766e;
+  --ink: #0f172a;
+  --text: #334155;
+  --muted: #64748b;
+  --line: #dbe3ec;
+  --soft: #f6f8fb;
+  --serif: "Times New Roman", Times, Georgia, serif;
+  --mono: "Courier New", Courier, monospace;
+  --header-h: 64px;
+
+  /* HERO COLOR TOKENS: SWITCH TO DARK HERO BY OVERRIDING --HERO-BG, --HERO-INK, --HERO-TEXT, AND --HERO-MUTED */
+  --hero-bg: #e8eff4;
+  --hero-ink: #0f172a;
+  --hero-text: #334155;
+  --hero-muted: #5b6b7d;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text);
+  background: #fff;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; max-width: 100%; }
+button { font-family: inherit; }
+
+.lp-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+.lp-skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--navy); color: #fff; padding: 10px 14px; font-weight: 700; }
+.lp-skip:focus { top: 10px; }
+:focus-visible { outline: 3px solid #22a6b3; outline-offset: 3px; }
+
+/* ACTION BUTTON STYLES (PRIMARY TEAL, OUTLINE, LIGHT DARK-SURFACE, AND COMPACT SIZES) */
+.lp-btn {
+  display: inline-block; padding: 13px 24px; border: 1px solid transparent; border-radius: 0;
+  font-family: var(--serif); font-size: 1.02rem; font-weight: 700; line-height: 1.2; cursor: pointer; text-align: center;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.lp-btn-primary { color: #fff; background: var(--teal); border-color: #0b5f75; }
+.lp-btn-primary:hover { background: #0b5f75; }
+.lp-btn-outline { color: #fff; background: transparent; border-color: rgba(255, 255, 255, .55); }
+.lp-btn-outline:hover { background: rgba(255, 255, 255, .1); border-color: #fff; }
+.lp-btn-dark { color: var(--navy); background: #fff; border-color: #fff; }
+.lp-btn-dark:hover { background: #e8f1f5; }
+.lp-btn-sm { padding: 9px 16px; font-size: .96rem; }
+
+/* STICKY TOP HEADER AND RESPONSIVE NAVIGATION MENU STYLES */
+.lp-header { position: sticky; top: 0; z-index: 50; height: var(--header-h); background: #fff; border-bottom: 1px solid var(--line); }
+.lp-header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lp-brand { display: inline-flex; align-items: center; gap: 10px; }
+.lp-brand-name { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.lp-badge { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #115e59; background: #f0fdfa; border: 1px solid #99f6e4; padding: 3px 7px; }
+
+.lp-nav { display: none; align-items: center; gap: 28px; }
+.lp-nav a { font-size: 1rem; color: var(--text); padding: 4px 0; border-bottom: 2px solid transparent; }
+.lp-nav a:hover { color: var(--teal-link); border-bottom-color: var(--teal-link); }
+
+.lp-header-cta { display: flex; align-items: center; gap: 10px; }
+.lp-menu-btn { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--line); border-radius: 0; cursor: pointer; color: var(--ink); }
+.lp-menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.lp-header.open .lp-nav {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 4px 24px 12px;
+}
+.lp-header.open .lp-nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 1.1rem; }
+.lp-header.open .lp-nav a:last-child { border-bottom: 0; }
+
+@media (min-width: 900px) {
+  .lp-nav { display: flex; }
+  .lp-menu-btn { display: none; }
+}
+@media (max-width: 420px) {
+  .lp-badge { display: none; }
+}
+
+/* HERO SECTION GRID AND STAGGERED LOOPING VIDEO PREVIEW FRAMES */
+.lp-hero { color: var(--hero-text); background: var(--hero-bg); border-bottom: 1px solid var(--line); padding: 64px 0 72px; }
+.lp-hero-grid { display: grid; grid-template-columns: 1fr; gap: 44px; align-items: center; }
+.lp-hero h1 { font-size: clamp(2.3rem, 5.4vw, 3.5rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.015em; color: var(--hero-ink); max-width: 14em; }
+.lp-hero-lead { margin-top: 22px; max-width: 34em; font-size: 1.2rem; line-height: 1.6; color: var(--hero-text); }
+.lp-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.lp-hero-note { margin-top: 18px; font-size: .98rem; color: var(--hero-muted); }
+.lp-hero .lp-btn-outline { color: var(--hero-ink); border-color: #8fa3b5; }
+.lp-hero .lp-btn-outline:hover { background: rgba(15, 23, 42, .06); border-color: var(--hero-ink); }
+
+/* TWO STAGGERED VIDEO CLIPS: FIRST SITS TOP-RIGHT AND SECOND SITS BOTTOM-LEFT */
+.lp-clips { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 0.88; }
+.lp-clip { position: absolute; margin: 0; aspect-ratio: 16 / 9; background: #0b172a; border: 1px solid #b6c5d3; box-shadow: 0 8px 22px rgba(15, 23, 42, .18); overflow: hidden; user-select: none; -webkit-user-select: none; }
+.lp-clip:nth-child(1) { top: 0; right: 0; width: 76%; }
+.lp-clip:nth-child(2) { bottom: 0; left: 0; width: 70%; }
+/* POINTER-EVENTS DISABLED ON VIDEO SO CLIPS CANNOT BE PAUSED OR OPENED IN A PLAYER */
+.lp-clip video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0b172a; pointer-events: none; }
+.lp-clip-empty { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px; text-align: center; color: #9fb4c7; font-size: .95rem; background: #0b172a; }
+.lp-clip-empty b { color: #fff; font-size: 1.1rem; }
+.lp-clip[data-state="missing"] .lp-clip-empty { display: flex; }
+.lp-clip[data-state="missing"] video { visibility: hidden; }
+
+@media (min-width: 980px) {
+  .lp-hero { padding: 84px 0 92px; }
+  .lp-hero-grid { grid-template-columns: 1.05fr .95fr; gap: 56px; }
+}
+
+/* CONTENT SECTION SPACING, SPLIT HEADERS, AND RESPONSIVE COLUMN LAYOUTS */
+.lp-section { padding: 76px 0; border-bottom: 1px solid var(--line); }
+.lp-section-soft { background: var(--soft); }
+.lp-split { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.lp-split > *, .lp-tech > * { min-width: 0; }
+.lp-split > header h2, .lp-title { font-size: clamp(1.8rem, 3.6vw, 2.3rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.lp-split > header p { margin-top: 12px; font-size: 1.04rem; color: var(--muted); max-width: 20em; }
+@media (min-width: 900px) {
+  .lp-split { grid-template-columns: 300px 1fr; gap: 64px; }
+}
+
+/* FEATURE LIST: RULED HORIZONTAL ROWS FOR EACH CORE MODULE */
+.lp-features { border-top: 2px solid var(--ink); }
+.lp-feature { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.lp-feature h3 { font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.lp-feature p { font-size: 1.04rem; }
+@media (min-width: 700px) {
+  .lp-feature { grid-template-columns: 200px 1fr; gap: 28px; }
+}
+.lp-types { margin-top: 22px; font-size: 1.02rem; color: var(--muted); }
+.lp-types b { color: var(--ink); }
+
+/* WORKFLOW STEPS: NUMBERED LIST FOR FIELD COMMISSIONING AND SIGN-OFF */
+.lp-steps { border-top: 2px solid var(--ink); counter-reset: step; }
+.lp-steps li { counter-increment: step; position: relative; padding: 20px 0 22px 54px; border-bottom: 1px solid var(--line); font-size: 1.08rem; }
+.lp-steps li::before { content: counter(step) "."; position: absolute; left: 0; top: 17px; width: 40px; font-size: 1.7rem; font-weight: 700; color: var(--teal-link); line-height: 1.2; }
+.lp-steps li strong { color: var(--ink); }
+
+/* TECHNICAL OVERVIEW: DATA FLOW STEPS, REST API TABLE, AND STACK SUMMARY */
+.lp-tech { display: grid; grid-template-columns: 1fr; gap: 36px; }
+.lp-tech h3 { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+.lp-tech p { font-size: 1.04rem; }
+.lp-tech p + p { margin-top: 10px; }
+.lp-flow { counter-reset: flow; border-top: 1px solid var(--line); }
+.lp-flow li { counter-increment: flow; padding: 12px 0 12px 34px; position: relative; border-bottom: 1px solid var(--line); font-size: 1.02rem; }
+.lp-flow li::before { content: counter(flow); position: absolute; left: 0; top: 12px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 700; color: #fff; background: var(--navy-2); }
+.lp-table-scroll { overflow-x: auto; }
+.lp-api { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .98rem; background: #fff; }
+.lp-api th, .lp-api td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+.lp-api th { background: var(--soft); color: var(--ink); font-weight: 700; }
+.lp-api code { font-family: var(--mono); font-size: .9rem; color: #0b5f75; }
+.lp-api td:first-child { font-family: var(--mono); font-size: .88rem; font-weight: 700; white-space: nowrap; }
+.lp-stack { margin-top: 18px; font-size: 1rem; color: var(--muted); }
+.lp-stack b { color: var(--ink); }
+
+/* FAQ ACCORDION: EXPANDABLE DETAILS FOR COMMON DEPLOYMENT AND STORAGE QUESTIONS */
+.lp-faq { border-top: 2px solid var(--ink); }
+.lp-faq details { border-bottom: 1px solid var(--line); }
+.lp-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-size: 1.12rem; font-weight: 700; color: var(--ink); }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; color: var(--teal-link); line-height: 1; }
+.lp-faq details[open] summary::after { content: "\2212"; }
+.lp-faq details p { padding: 0 0 20px; max-width: 42em; font-size: 1.04rem; }
+
+/* CLOSING CALL-TO-ACTION BANNER AT THE BOTTOM OF MAIN CONTENT */
+.lp-end { background: var(--navy); color: #fff; padding: 56px 0; }
+.lp-end-inner { display: flex; flex-direction: column; gap: 22px; }
+.lp-end h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 700; line-height: 1.2; color: #fff; }
+.lp-end p { margin-top: 8px; color: #b9c9d9; font-size: 1.05rem; }
+.lp-end-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 860px) {
+  .lp-end-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 40px; }
+}
+
+/* PAGE FOOTER WITH BRAND MARK, SECTION LINKS, AND COPYRIGHT NOTICE */
+.lp-footer { padding: 34px 0 30px; background: #fff; }
+.lp-footer-row { display: flex; flex-direction: column; gap: 16px; }
+.lp-footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 1rem; }
+.lp-footer nav a:hover { color: var(--teal-link); text-decoration: underline; }
+.lp-copy { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
+@media (min-width: 800px) {
+  .lp-footer-row { flex-direction: row; justify-content: space-between; align-items: center; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .lp-wrap { padding: 0 18px; }
+  .lp-section { padding: 56px 0; }
+  .lp-hero { padding: 44px 0 52px; }
+  .lp-hero-actions .lp-btn, .lp-end-actions .lp-btn { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+  </style>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="js/pwa.js" defer></script>
+</head>
+<body>
+  <a class="lp-skip" href="#main">Skip to content</a>
+
+  <header class="lp-header" id="top">
+    <div class="lp-wrap lp-header-inner">
+      <a class="lp-brand" href="#top" aria-label="NetDocuPrint, back to top">
+        <span class="lp-brand-name">NetDocuPrint</span>
+        <span class="lp-badge">NOC Suite</span>
+      </a>
+
+      <nav class="lp-nav" id="lp-nav" aria-label="Page sections">
+        <a href="#features">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="#tech">Technical overview</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="lp-header-cta">
+        <a class="lp-btn lp-btn-primary lp-btn-sm" href="overview.html">Open the app</a>
+        <button class="lp-menu-btn" id="lp-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="lp-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO SECTION: PRODUCT OVERVIEW, PRIMARY ACTIONS, AND STAGGERED VIDEO CLIPS -->
+    <section class="lp-hero">
+      <div class="lp-wrap lp-hero-grid">
+        <div>
+          <h1>Handover certificates for fiber circuits</h1>
+          <p class="lp-hero-lead">
+            NetDocuPrint is a web tool for network field teams. Record a circuit's details and optical readings,
+            mark the premises, NAP and ODF on a map, and print a signed A4 acceptance certificate before you leave the site.
+          </p>
+          <div class="lp-hero-actions">
+            <a class="lp-btn lp-btn-primary" href="overview.html">Open the app</a>
+            <a class="lp-btn lp-btn-outline" href="#how">How it works</a>
+          </div>
+          <p class="lp-hero-note">Runs on your own server. No account needed.</p>
+        </div>
+
+        <!-- TWO SEPARATE LOOPING VIDEO CLIPS WITHOUT PLAYER CONTROLS; PLACE CLIPS IN PUBLIC/VIDEOS/ -->
+        <div class="lp-clips">
+          <figure class="lp-clip" data-state="loading">
+            <video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true">
+              <source src="videos/clip1.webm" type="video/webm">
+              <source src="videos/clip1.mp4" type="video/mp4">
+            </video>
+            <div class="lp-clip-empty"><b>Video 1</b><span>Add the file public/videos/clip1.mp4</span></div>
+          </figure>
+
+          <figure class="lp-clip" data-state="loading">
+            <video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true">
+              <source src="videos/clip2.webm" type="video/webm">
+              <source src="videos/clip2.mp4" type="video/mp4">
+            </video>
+            <div class="lp-clip-empty"><b>Video 2</b><span>Add the file public/videos/clip2.mp4</span></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION: OVERVIEW OF THE SIX CORE CAPABILITIES AND DOCUMENT TYPES -->
+    <section class="lp-section" id="features">
+      <div class="lp-wrap lp-split">
+        <header>
+          <h2>What it does</h2>
+          <p>Six parts, one record per circuit.</p>
+        </header>
+
+        <div>
+          <div class="lp-features">
+            <div class="lp-feature">
+              <h3>Handover Studio</h3>
+              <p>Pick a document type, fill in the circuit details and watch the A4 certificate update as you type. Add the engineer's signature, lock the form so the client can sign, then print it or save it as a PDF.</p>
+            </div>
+            <div class="lp-feature">
+              <h3>Map and distances</h3>
+              <p>Search for the address, then place the premises, the NAP box and the ODF on the map. The straight-line distance, the routed fiber length and the drop length are worked out for you.</p>
+            </div>
+            <div class="lp-feature">
+              <h3>Optical readings</h3>
+              <p>Enter RX and TX power. The certificate shows a pass or fail status, so a weak reading is caught before the client signs.</p>
+            </div>
+            <div class="lp-feature">
+              <h3>Records</h3>
+              <p>Saved circuits are kept on the server. Search and filter them, reopen one to edit it, export the list as JSON and import a backup later.</p>
+            </div>
+            <div class="lp-feature">
+              <h3>Analytics</h3>
+              <p>Totals, mean optical RX, sign-off rate and an RX trend chart across all saved circuits, with a breakdown by document type and a CSV summary download.</p>
+            </div>
+            <div class="lp-feature">
+              <h3>Field calculators</h3>
+              <p>An IPv4 subnet calculator, a 144-core TIA-598-C fiber color lookup and a GPON link loss budget. They run in the browser and work on a phone.</p>
+            </div>
+          </div>
+          <p class="lp-types"><b>Document types:</b> Circuit Handover, LAN &amp; Switch, Fiber Drop Tag, CPE / Rack Audit, and Wi-Fi &amp; Ping Triage.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW SECTION: FOUR-STEP FIELD HANDOVER AND SIGN-OFF PROCESS -->
+    <section class="lp-section lp-section-soft" id="how">
+      <div class="lp-wrap lp-split">
+        <header>
+          <h2>How a handover goes</h2>
+          <p>The same steps on a desktop or on a phone at the site.</p>
+        </header>
+
+        <ol class="lp-steps">
+          <li><strong>Start the document.</strong> Choose the document type and enter the client, work order and circuit details.</li>
+          <li><strong>Place the points.</strong> Search the address and mark the premises, the NAP box and the ODF on the map.</li>
+          <li><strong>Check the readings.</strong> Enter the optical power, review the live A4 preview and add your signature.</li>
+          <li><strong>Close it out.</strong> Lock the form for the client's signature, save the record, then print the certificate or export the PDF.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TECHNICAL OVERVIEW: ARCHITECTURE DATA FLOW AND EXPRESS REST API ENDPOINTS -->
+    <section class="lp-section" id="tech">
+      <div class="lp-wrap lp-split">
+        <header>
+          <h2>Technical overview</h2>
+          <p>How the pieces connect.</p>
+        </header>
+
+        <div>
+          <div class="lp-tech">
+            <div>
+              <h3>Data flow</h3>
+              <ol class="lp-flow">
+                <li>The browser sends an address search to the server. The server asks OpenStreetMap Nominatim and sends the matches back.</li>
+                <li>Pin positions and distances are calculated in the browser. Map tiles come from the server, which keeps a copy of each tile it fetches.</li>
+                <li>Saving sends the record to the server, which writes it to <code>data/records.json</code>.</li>
+                <li>Records and Analytics read the saved circuits back from the server.</li>
+              </ol>
+            </div>
+
+            <div>
+              <h3>REST API</h3>
+              <div class="lp-table-scroll">
+                <table class="lp-api">
+                  <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+                  <tbody>
+                    <tr><td>GET /api/records</td><td>List the saved circuits</td></tr>
+                    <tr><td>POST /api/records</td><td>Create or update a circuit</td></tr>
+                    <tr><td>DELETE /api/records/:id</td><td>Delete one circuit</td></tr>
+                    <tr><td>DELETE /api/records</td><td>Delete all circuits</td></tr>
+                    <tr><td>GET /api/geocode</td><td>Address search through Nominatim</td></tr>
+                    <tr><td>GET /api/reverse-geocode</td><td>Coordinates to address</td></tr>
+                    <tr><td>GET /api/tiles/z/x/y.png</td><td>Map tile, cached on the server</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <p class="lp-stack"><b>Built with:</b> HTML, CSS and JavaScript on the front end, Node.js and Express on the server. Libraries: Tailwind CSS, Leaflet for maps, Chart.js for charts, QRCode.js and html2pdf.js for the certificate.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ SECTION: ANSWERS ON ACCOUNTS, LOCAL/SERVER STORAGE, PRINTING, AND MOBILE USE -->
+    <section class="lp-section lp-section-soft" id="faq">
+      <div class="lp-wrap lp-split">
+        <header>
+          <h2>Questions</h2>
+        </header>
+
+        <div class="lp-faq">
+          <details>
+            <summary>Do I need an account?</summary>
+            <p>No. NetDocuPrint is meant to run on your organization's own server or network, so there is no sign-up or login. Anyone who can open the address can use it, so keep it on a network you trust.</p>
+          </details>
+          <details>
+            <summary>Where are the records stored?</summary>
+            <p>On the server, in <code>data/records.json</code>. If the server cannot be reached, the app keeps working from copies saved in your browser, and the status badge in the top bar shows that it is offline.</p>
+          </details>
+          <details>
+            <summary>Can I print or export a certificate?</summary>
+            <p>Yes. Every certificate previews in ISO A4 format and can be printed or saved as a PDF.</p>
+          </details>
+          <details>
+            <summary>Does it work on a phone?</summary>
+            <p>Yes. The layout adapts to small screens, and the app has a bottom menu on phones.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING BANNER: DIRECT LINKS TO OVERVIEW AND HANDOVER STUDIO -->
+    <section class="lp-end">
+      <div class="lp-wrap lp-end-inner">
+        <div>
+          <h2>Start with the app</h2>
+          <p>Open the overview, or go straight to a new handover.</p>
+        </div>
+        <div class="lp-end-actions">
+          <a class="lp-btn lp-btn-dark" href="overview.html">Open the app</a>
+          <a class="lp-btn lp-btn-outline" href="studio.html">New handover</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="lp-footer">
+    <div class="lp-wrap">
+      <div class="lp-footer-row">
+        <a class="lp-brand" href="#top" aria-label="NetDocuPrint, back to top">
+          <span class="lp-brand-name">NetDocuPrint</span>
+          <span class="lp-badge">NOC Suite</span>
+        </a>
+        <nav aria-label="Footer">
+          <a href="#features">What it does</a>
+          <a href="#how">How it works</a>
+          <a href="#tech">Technical overview</a>
+          <a href="#faq">FAQ</a>
+          <a href="overview.html">Open the app</a>
+        </nav>
+      </div>
+      <p class="lp-copy">&copy; 2026 NetDocuPrint. Map data &copy; OpenStreetMap contributors.</p>
+    </div>
+  </footer>
+
+  <script src="landing.js?v=final-4"></script>
+</body>
+</html>
