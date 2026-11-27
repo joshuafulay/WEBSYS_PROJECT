@@ -2,9 +2,12 @@
    - App pages/scripts: network first (always fresh when online), cached copy when offline.
    - CDN libraries, fonts, videos: cache first.
    Bump CACHE_VERSION after publishing changes if you ever see stale files. */
-const CACHE_VERSION = 'ndp-v1';
+const CACHE_VERSION = 'ndp-v2';
 const APP_CACHE = CACHE_VERSION + '-app';
 const LIB_CACHE = CACHE_VERSION + '-libs';
+const TILE_CACHE = CACHE_VERSION + '-tiles';
+const MAX_TILES = 400;
+const TILE_HOSTS = /arcgisonline|openstreetmap/;
 
 const APP_FILES = [
   './', 'index.html', 'overview.html', 'studio.html', 'records.html', 'analytics.html', 'calculators.html', 'verify.html',
@@ -119,13 +122,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Third-party files: cache first, remember anything new that loads successfully (e.g. map tiles seen once).
+  // Map tiles: cache first, but only keep/serve normal (CORS) copies. An "opaque" copy can't be drawn
+  // onto the certificate canvas and would show up as a blank square, so it is never stored or reused.
+  if (TILE_HOSTS.test(url.hostname)) {
+    event.respondWith((async () => {
+      const tiles = await caches.open(TILE_CACHE);
+      const hit = await tiles.match(req.url);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type !== 'opaque') {
+          await tiles.put(req.url, res.clone()).catch(() => {});
+          const keys = await tiles.keys();
+          if (keys.length > MAX_TILES) await Promise.all(keys.slice(0, keys.length - MAX_TILES).map((k) => tiles.delete(k)));
+        }
+        return res;
+      } catch (e) {
+        return new Response('', { status: 504 });
+      }
+    })());
+    return;
+  }
+
+  // Other third-party files (libraries, fonts): cache first, remember anything new that loads.
   event.respondWith((async () => {
     const hit = await caches.match(req.url);
-    if (hit) return hit;
+    if (hit && !(hit.type === 'opaque' && req.mode === 'cors')) return hit;
     try {
       const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque') && /cdn|unpkg|cdnjs|jsdelivr|tailwindcss|arcgisonline|openstreetmap/.test(url.hostname)) {
+      if (res && (res.ok || res.type === 'opaque') && /cdn|unpkg|cdnjs|jsdelivr|tailwindcss/.test(url.hostname)) {
         const c = await caches.open(LIB_CACHE); c.put(req.url, res.clone()).catch(() => {});
       }
       return res;
