@@ -206,3 +206,15 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+@media (min-width: 1280px) {
+  html { font-size: 110%; }
+  body { font-size: 1.125rem; }
+  .lp-wrap { max-width: 70rem; }
+  .lp-clips { max-width: 32.5rem; }
+}
+@media (min-width: 1500px) {
+  html { font-size: 120%; }
+}
+@media (min-width: 1800px) {
+  html { font-size: 130%; }
+}
