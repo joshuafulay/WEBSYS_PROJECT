@@ -620,3 +620,13 @@ button, [role="button"], .btn-primary, .btn-hero-secondary,
     visibility: hidden !important;
   }
 }
+@media (min-width: 1280px) {
+  html { font-size: 110%; }
+  html .max-w-\[1440px\] { max-width: 90rem; }
+}
+@media (min-width: 1500px) {
+  html { font-size: 120%; }
+}
+@media (min-width: 1800px) {
+  html { font-size: 130%; }
+}
