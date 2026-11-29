@@ -2,8 +2,32 @@
    NETDOCUPRINT — APPLICATION BOOTSTRAPPER (JS/APP.JS)
    ========================================================================== */
 
+/* Marks the current page's tab as active in the top and bottom navigation */
+function highlightActiveNav() {
+  const ids = { home: 'home', studio: 'studio', vault: 'vault', analytics: 'analytics', tools: 'tools' };
+  const current = ids[currentPageScreen()] || 'home';
+  Object.keys(ids).forEach((key) => {
+    const isActive = key === current;
+    const top = document.getElementById('nav-' + key);
+    if (top) {
+      top.classList.remove('font-semibold', 'font-medium', 'text-[#0d9488]', 'text-slate-600', 'border-[#0d9488]', 'border-transparent');
+      top.classList.add(...(isActive
+        ? ['font-semibold', 'text-[#0d9488]', 'border-[#0d9488]']
+        : ['font-medium', 'text-slate-600', 'border-transparent']));
+      if (isActive) top.setAttribute('aria-current', 'page'); else top.removeAttribute('aria-current');
+    }
+    const bottom = document.getElementById('mnav-' + key);
+    if (bottom) {
+      bottom.classList.remove('font-bold', 'font-medium', 'text-[#0d9488]', 'text-slate-600');
+      bottom.classList.add(...(isActive ? ['font-bold', 'text-[#0d9488]'] : ['font-medium', 'text-slate-600']));
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const page = currentPageScreen();
+
+  highlightActiveNav();
 
   showFileModeNotice();
 
