@@ -630,3 +630,17 @@ button, [role="button"], .btn-primary, .btn-hero-secondary,
 @media (min-width: 1800px) {
   html { font-size: 130%; }
 }
+@media (min-width: 1280px) {
+  html .max-w-\[1440px\] { max-width: 90rem !important; }
+  #main-header > div { column-gap: 0.75rem; }
+  #main-header nav { gap: 1.1rem; }
+  #main-header nav a,
+  #main-header button,
+  #main-header span { white-space: nowrap; }
+}
+
+/* On smaller laptops, show only the status dot so everything fits */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  #backend-status-text { display: none; }
+  #backend-status-badge { padding: 0.5rem 0.65rem; }
+}
