@@ -2,7 +2,7 @@
    - App pages/scripts: network first (always fresh when online), cached copy when offline.
    - CDN libraries, fonts, videos: cache first.
    Bump CACHE_VERSION after publishing changes if you ever see stale files. */
-const CACHE_VERSION = 'ndp-v5';
+const CACHE_VERSION = 'ndp-v6';
 const APP_CACHE = CACHE_VERSION + '-app';
 const LIB_CACHE = CACHE_VERSION + '-libs';
 const TILE_CACHE = CACHE_VERSION + '-tiles';
